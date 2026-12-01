@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alma · Elige tu servicio</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #fcfaf8;
+      color: #302c35;
+      font: 17px/1.6 system-ui, sans-serif;
+    }
+
+    header {
+      padding: 20px;
+      background: white;
+      border-bottom: 1px solid #ded5e4;
+    }
+
+    header div, main {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .marca {
+      color: #735b87;
+      font: bold 32px Georgia, serif;
+    }
+
+    main { padding: 30px 20px; }
+
+    h1, h2 {
+      font-family: Georgia, serif;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: 38px; }
+
+    .tarjeta {
+      margin: 22px 0;
+      padding: 25px;
+      background: white;
+      border: 1px solid #ded5e4;
+      border-radius: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    select {
+      background: white;
+      border: 1px solid #735b87;
+    }
+
+    button {
+      margin-top: 16px;
+      border: 0;
+      background: #735b87;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover { background: #594269; }
+
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid #c39035;
+      outline-offset: 3px;
+    }
+
+    .secundario {
+      color: #594269;
+      background: #f2edf5;
+    }
+
+    .resultado { background: #edf6f0; }
+    .aviso { color: #942f45; }
+
+    .etiqueta {
+      color: #735b87;
+      font-weight: bold;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    [hidden] { display: none !important; }
+
+    footer {
+      padding: 20px;
+      text-align: center;
+      color: #655c6d;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="marca">alma.</span>
+      <div>Elige tu servicio</div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Una sugerencia para tu próximo cambio</h1>
+    <p>
+      Indica qué buscas. Te proponemos un servicio y tú eliges
+      si quieres aceptarlo.
+    </p>
+
+    <section class="tarjeta">
+      <div class="etiqueta">1. Entrada</div>
+      <h2>¿Qué te gustaría hacer?</h2>
+
+      <form id="formulario" novalidate>
+        <label for="objetivo">Tu objetivo</label>
+        <select id="objetivo">
+          <option value="">Selecciona una opción</option>
+          <option value="largo">Reducir el largo de mi cabello</option>
+          <option value="peinado">Cambiar mi peinado sin cortar</option>
+          <option value="color">Cambiar el color de mi cabello</option>
+        </select>
+
+        <button type="submit">Ver sugerencia</button>
+      </form>
+
+      <p id="error" class="aviso" role="alert" hidden></p>
+    </section>
+
+    <section id="resultado" class="tarjeta resultado"
+             aria-live="polite" hidden>
+      <div class="etiqueta">2. Sugerencia</div>
+      <h2 id="servicio"></h2>
+      <p id="entradaUsada"></p>
+
+      <div class="etiqueta">3. Por qué</div>
+      <p id="explicacion"></p>
+
+      <div class="etiqueta">4. Límite y quién decide</div>
+      <p>
+        No puedo ver tu cabello, conocer su estado ni comprobar
+        la disponibilidad del local. Esta sugerencia solo considera
+        el objetivo que seleccionaste.
+      </p>
+      <p>
+        <strong>Tú decides al final.</strong>
+        Puedes aceptar, elegir otro servicio o consultar al dueño.
+        No se realiza ninguna reserva automáticamente.
+      </p>
+
+      <button id="aceptar" type="button">Aceptar sugerencia</button>
+      <button id="otra" class="secundario" type="button">
+        Prefiero otra opción
+      </button>
+    </section>
+
+    <section id="eleccionManual" class="tarjeta" hidden>
+      <h2>Elige por tu cuenta</h2>
+      <label for="alternativa">Servicio que prefieres</label>
+      <select id="alternativa">
+        <option value="">Selecciona un servicio</option>
+        <option>Corte de cabello</option>
+        <option>Peinado</option>
+        <option>Consulta de coloración con el dueño</option>
+        <option>Prefiero consultar al dueño antes de elegir</option>
+      </select>
+      <button id="confirmar" type="button">Confirmar mi elección</button>
+    </section>
+
+    <p id="decision" role="status"></p>
+  </main>
+
+  <footer>Alma · Tú eliges tu estilo.</footer>
+
+  <script>
+    // Reglas de esta primera versión:
+    // reducir largo -> corte
+    // cambiar peinado sin cortar -> peinado
+    // cambiar color -> consulta de coloración
+
+    const reglas = {
+      largo: {
+        servicio: "Corte de cabello",
+        motivo:
+          "Seleccionaste reducir el largo. La regla propone un corte " +
+          "cuando el objetivo es tener el cabello más corto."
+      },
+      peinado: {
+        servicio: "Peinado",
+        motivo:
+          "Seleccionaste cambiar tu peinado sin cortar. La regla propone " +
+          "un peinado para cambiar la apariencia conservando el largo."
+      },
+      color: {
+        servicio: "Consulta de coloración con el dueño",
+        motivo:
+          "Seleccionaste cambiar el color. La regla propone consultar " +
+          "primero al dueño para conversar sobre el resultado que buscas."
+      }
+    };
+
+    const buscar = id => document.getElementById(id);
+    let sugerenciaActual = null;
+
+    function limpiarResultado() {
+      sugerenciaActual = null;
+      buscar("resultado").hidden = true;
+      buscar("eleccionManual").hidden = true;
+      buscar("error").hidden = true;
+      buscar("error").textContent = "";
+      buscar("servicio").textContent = "";
+      buscar("explicacion").textContent = "";
+      buscar("entradaUsada").textContent = "";
+      buscar("decision").textContent = "";
+      buscar("alternativa").value = "";
+    }
+
+    // Al cambiar la entrada, se elimina la sugerencia anterior.
+    buscar("objetivo").addEventListener("change", limpiarResultado);
+
+    buscar("formulario").addEventListener("submit", evento => {
+      evento.preventDefault();
+      limpiarResultado();
+
+      const objetivo = buscar("objetivo").value;
+
+      // Una entrada vacía o desconocida no produce una sugerencia.
+      if (!Object.prototype.hasOwnProperty.call(reglas, objetivo)) {
+        buscar("error").textContent =
+          "Selecciona un objetivo válido. No hay sugerencia.";
+        buscar("error").hidden = false;
+        return;
+      }
+
+      sugerenciaActual = reglas[objetivo];
+
+      buscar("servicio").textContent = sugerenciaActual.servicio;
+      buscar("explicacion").textContent = sugerenciaActual.motivo;
+      buscar("entradaUsada").textContent =
+        "Objetivo seleccionado: " +
+        buscar("objetivo").selectedOptions[0].textContent;
+
+      buscar("resultado").hidden = false;
+    });
+
+    buscar("aceptar").addEventListener("click", () => {
+      if (!sugerenciaActual) return;
+
+      buscar("eleccionManual").hidden = true;
+      buscar("decision").textContent =
+        "Elegiste: " + sugerenciaActual.servicio +
+        ". Tu elección está confirmada en esta pantalla. " +
+        "Todavía no has reservado una cita.";
+    });
+
+    buscar("otra").addEventListener("click", () => {
+      buscar("decision").textContent = "";
+      buscar("eleccionManual").hidden = false;
+      buscar("alternativa").focus();
+    });
+
+    buscar("confirmar").addEventListener("click", () => {
+      const alternativa = buscar("alternativa").value;
+
+      buscar("decision").textContent = alternativa
+        ? "Elegiste: " + alternativa +
+          ". Se respeta tu elección. Todavía no has reservado una cita."
+        : "Selecciona una alternativa antes de confirmar.";
+    });
+  </script>
+</body>
+</html>
