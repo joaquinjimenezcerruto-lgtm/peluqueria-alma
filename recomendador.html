@@ -6,39 +6,22 @@
   <title>Alma · Elige tu servicio</title>
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       background: #fcfaf8;
       color: #302c35;
       font: 17px/1.6 system-ui, sans-serif;
     }
-
     header {
       padding: 20px;
       background: white;
       border-bottom: 1px solid #ded5e4;
     }
-
-    header div, main {
-      max-width: 800px;
-      margin: auto;
-    }
-
-    .marca {
-      color: #735b87;
-      font: bold 32px Georgia, serif;
-    }
-
+    header div, main { max-width: 800px; margin: auto; }
+    .marca { color: #735b87; font: bold 32px Georgia, serif; }
     main { padding: 30px 20px; }
-
-    h1, h2 {
-      font-family: Georgia, serif;
-      line-height: 1.2;
-    }
-
+    h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
     h1 { font-size: 38px; }
-
     .tarjeta {
       margin: 22px 0;
       padding: 25px;
@@ -46,25 +29,14 @@
       border: 1px solid #ded5e4;
       border-radius: 18px;
     }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: bold;
-    }
-
+    label { display: block; margin: 16px 0 8px; font-weight: bold; }
     select, button {
       width: 100%;
       padding: 14px;
       border-radius: 10px;
       font: inherit;
     }
-
-    select {
-      background: white;
-      border: 1px solid #735b87;
-    }
-
+    select { background: white; border: 1px solid #735b87; }
     button {
       margin-top: 16px;
       border: 0;
@@ -72,36 +44,22 @@
       color: white;
       cursor: pointer;
     }
-
-    button:hover { background: #594269; }
-
+    button:hover { background: #594269; color: white; }
     button:focus-visible, select:focus-visible {
       outline: 3px solid #c39035;
       outline-offset: 3px;
     }
-
-    .secundario {
-      color: #594269;
-      background: #f2edf5;
-    }
-
+    .secundario { color: #594269; background: #f2edf5; }
     .resultado { background: #edf6f0; }
     .aviso { color: #942f45; }
-
     .etiqueta {
       color: #735b87;
       font-weight: bold;
       font-size: 14px;
       text-transform: uppercase;
     }
-
     [hidden] { display: none !important; }
-
-    footer {
-      padding: 20px;
-      text-align: center;
-      color: #655c6d;
-    }
+    footer { padding: 20px; text-align: center; color: #655c6d; }
   </style>
 </head>
 <body>
@@ -114,10 +72,7 @@
 
   <main>
     <h1>Una sugerencia para tu próximo cambio</h1>
-    <p>
-      Indica qué buscas. Te proponemos un servicio y tú eliges
-      si quieres aceptarlo.
-    </p>
+    <p>Indica qué buscas y cuánto tiempo tienes. Tú decides si prefieres seguir la recomendación.</p>
 
     <section class="tarjeta">
       <div class="etiqueta">1. Entrada</div>
@@ -125,23 +80,29 @@
 
       <form id="formulario" novalidate>
         <label for="objetivo">Tu objetivo</label>
-        <select id="objetivo">
+        <select id="objetivo" required>
           <option value="">Selecciona una opción</option>
           <option value="largo">Reducir el largo de mi cabello</option>
           <option value="peinado">Cambiar mi peinado sin cortar</option>
           <option value="color">Cambiar el color de mi cabello</option>
         </select>
 
-        <button type="submit">Ver sugerencia</button>
-      </form>
+        <label for="tiempo">¿Cuánto tiempo tienes?</label>
+        <select id="tiempo" required>
+          <option value="">Selecciona un tiempo</option>
+          <option value="15">15 minutos</option>
+          <option value="30">30 minutos</option>
+          <option value="60">60 minutos</option>
+        </select>
 
-      <p id="error" class="aviso" role="alert" hidden></p>
+        <button type="submit">Ver sugerencia</button>
+        <p id="error" class="aviso" role="alert" hidden></p>
+      </form>
     </section>
 
-    <section id="resultado" class="tarjeta resultado"
-             aria-live="polite" hidden>
+    <section id="resultado" class="tarjeta resultado" hidden>
       <div class="etiqueta">2. Sugerencia</div>
-      <h2 id="servicio"></h2>
+      <h2 id="servicio" tabindex="-1"></h2>
       <p id="entradaUsada"></p>
 
       <div class="etiqueta">3. Por qué</div>
@@ -149,14 +110,13 @@
 
       <div class="etiqueta">4. Límite y quién decide</div>
       <p>
-        No puedo ver tu cabello, conocer su estado ni comprobar
-        la disponibilidad del local. Esta sugerencia solo considera
-        el objetivo que seleccionaste.
+        La sugerencia se basa en tu objetivo y tu tiempo. Los tiempos de la regla
+        son orientativos: la página no puede evaluar tu cabello ni confirmar
+        la duración del servicio o la disponibilidad del local.
       </p>
       <p>
-        <strong>Tú decides al final.</strong>
-        Puedes aceptar, elegir otro servicio o consultar al dueño.
-        No se realiza ninguna reserva automáticamente.
+        <strong>Tú decides al final.</strong> Puedes aceptar, elegir otra opción
+        o consultar al dueño. La página no reserva ninguna cita.
       </p>
 
       <button id="aceptar" type="button">Aceptar sugerencia</button>
@@ -184,87 +144,97 @@
   <footer>Alma · Tú eliges tu estilo.</footer>
 
   <script>
-    // Reglas de esta primera versión:
-    // reducir largo -> corte
-    // cambiar peinado sin cortar -> peinado
-    // cambiar color -> consulta de coloración
-
+    // Estos mínimos son reglas de la demo, no duraciones del salón.
     const reglas = {
       largo: {
+        minimo: 30,
         servicio: "Corte de cabello",
-        motivo:
-          "Seleccionaste reducir el largo. La regla propone un corte " +
-          "cuando el objetivo es tener el cabello más corto."
+        aplazado: "Coordinar un corte para otro momento",
+        motivo: "Buscas reducir el largo, por eso la opción sugerida es un corte."
       },
       peinado: {
+        minimo: 30,
         servicio: "Peinado",
-        motivo:
-          "Seleccionaste cambiar tu peinado sin cortar. La regla propone " +
-          "un peinado para cambiar la apariencia conservando el largo."
+        aplazado: "Coordinar un peinado para otro momento",
+        motivo: "Quieres cambiar tu apariencia sin cortar el cabello."
       },
       color: {
+        minimo: 60,
         servicio: "Consulta de coloración con el dueño",
-        motivo:
-          "Seleccionaste cambiar el color. La regla propone consultar " +
-          "primero al dueño para conversar sobre el resultado que buscas."
+        aplazado: "Coordinar una consulta de coloración para otro momento",
+        motivo: "Quieres cambiar el color, por eso conviene hablar con el dueño antes de elegir el servicio."
       }
     };
 
     const buscar = id => document.getElementById(id);
-    let sugerenciaActual = null;
+    let sugerenciaActual = "";
 
     function limpiarResultado() {
-      sugerenciaActual = null;
+      sugerenciaActual = "";
       buscar("resultado").hidden = true;
       buscar("eleccionManual").hidden = true;
       buscar("error").hidden = true;
       buscar("error").textContent = "";
-      buscar("servicio").textContent = "";
-      buscar("explicacion").textContent = "";
-      buscar("entradaUsada").textContent = "";
       buscar("decision").textContent = "";
       buscar("alternativa").value = "";
     }
 
-    // Al cambiar la entrada, se elimina la sugerencia anterior.
+    function mostrarError(mensaje, campo) {
+      buscar("error").hidden = false;
+      buscar("error").textContent = mensaje;
+      buscar(campo).focus();
+    }
+
     buscar("objetivo").addEventListener("change", limpiarResultado);
+    buscar("tiempo").addEventListener("change", limpiarResultado);
 
     buscar("formulario").addEventListener("submit", evento => {
       evento.preventDefault();
       limpiarResultado();
 
       const objetivo = buscar("objetivo").value;
+      const tiempo = Number(buscar("tiempo").value);
 
-      // Una entrada vacía o desconocida no produce una sugerencia.
       if (!Object.prototype.hasOwnProperty.call(reglas, objetivo)) {
-        buscar("error").textContent =
-          "Selecciona un objetivo válido. No hay sugerencia.";
-        buscar("error").hidden = false;
+        mostrarError("Selecciona un objetivo válido. No hay sugerencia.", "objetivo");
         return;
       }
 
-      sugerenciaActual = reglas[objetivo];
+      if (![15, 30, 60].includes(tiempo)) {
+        mostrarError("Selecciona cuánto tiempo tienes. No hay sugerencia.", "tiempo");
+        return;
+      }
 
-      buscar("servicio").textContent = sugerenciaActual.servicio;
-      buscar("explicacion").textContent = sugerenciaActual.motivo;
+      const regla = reglas[objetivo];
+      const cumpleMinimo = tiempo >= regla.minimo;
+      sugerenciaActual = cumpleMinimo ? regla.servicio : regla.aplazado;
+
+      buscar("servicio").textContent = sugerenciaActual;
       buscar("entradaUsada").textContent =
-        "Objetivo seleccionado: " +
-        buscar("objetivo").selectedOptions[0].textContent;
+        "Objetivo: " + buscar("objetivo").selectedOptions[0].textContent +
+        " · Tiempo disponible: " + tiempo + " minutos.";
+
+      buscar("explicacion").textContent = regla.motivo + (
+        cumpleMinimo
+          ? " Tu tiempo alcanza el mínimo de " + regla.minimo + " minutos que usa la regla."
+          : " Tu tiempo queda por debajo de los " + regla.minimo +
+            " minutos que usa la regla, por eso sugerimos coordinar para otro momento."
+      );
 
       buscar("resultado").hidden = false;
+      buscar("servicio").focus();
     });
 
     buscar("aceptar").addEventListener("click", () => {
       if (!sugerenciaActual) return;
-
       buscar("eleccionManual").hidden = true;
+      buscar("alternativa").value = "";
       buscar("decision").textContent =
-        "Elegiste: " + sugerenciaActual.servicio +
-        ". Tu elección está confirmada en esta pantalla. " +
-        "Todavía no has reservado una cita.";
+        "Elegiste: " + sugerenciaActual + ". No se reservó ninguna cita.";
     });
 
     buscar("otra").addEventListener("click", () => {
+      if (!sugerenciaActual) return;
       buscar("decision").textContent = "";
       buscar("eleccionManual").hidden = false;
       buscar("alternativa").focus();
@@ -272,10 +242,8 @@
 
     buscar("confirmar").addEventListener("click", () => {
       const alternativa = buscar("alternativa").value;
-
       buscar("decision").textContent = alternativa
-        ? "Elegiste: " + alternativa +
-          ". Se respeta tu elección. Todavía no has reservado una cita."
+        ? "Elegiste: " + alternativa + ". No se reservó ninguna cita."
         : "Selecciona una alternativa antes de confirmar.";
     });
   </script>
